@@ -10,5 +10,5 @@ public record SaleRequestDTO(
     Long customerId,
 
     @NotEmpty(message = "The list of video games cannot be empty")
-    List<Long> videoGamesId
+    List<Long> videogamesId
 ) {}

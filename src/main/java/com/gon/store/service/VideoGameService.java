@@ -1,7 +1,7 @@
 package com.gon.store.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.gon.store.dto.PriceBetweenRequestDTO;
@@ -40,8 +40,8 @@ public class VideoGameService {
         return game;
     }
 
-    public List<VideoGameResponseDTO> findAll(){
-        return videoGameRepository.findAll().stream().map(this::toResponse).toList();
+    public Page<VideoGameResponseDTO> findAll(Pageable pageable){
+        return videoGameRepository.findAll(pageable).map(this::toResponse);
     }
 
     public void updateVideoGame(Long id, VideoGameRequestDTO videoGame){
@@ -68,27 +68,22 @@ public class VideoGameService {
         videoGameRepository.deleteById(id);
     }
 
-    public List<VideoGameResponseDTO> findByPlatform(String platform){
-        return videoGameRepository.findByPlatform(platform).stream()
-            .map(this::toResponse)
-            .toList();
+    public Page<VideoGameResponseDTO> findByPlatform(String platform, Pageable pageable){
+        return videoGameRepository.findByPlatform(platform, pageable)
+            .map(this::toResponse);
     }
 
-    public List<VideoGameResponseDTO> findByPriceBetween(PriceBetweenRequestDTO prices){
+    public Page<VideoGameResponseDTO> findByPriceBetween(PriceBetweenRequestDTO prices, Pageable pageable){
         if (prices.minPrice().compareTo(prices.maxPrice()) > 0) {
             throw new IllegalArgumentException("Minimum price must be less than or equal to maximum price");
         }
-        return videoGameRepository.findByPriceBetween(prices.minPrice(), prices.maxPrice())
-            .stream()
-            .map(this::toResponse)
-            .toList();
+        return videoGameRepository.findByPriceBetween(prices.minPrice(), prices.maxPrice(), pageable)
+            .map(this::toResponse);
     }
 
-    public List<VideoGameResponseDTO> findByStockEquals(){
-        return videoGameRepository.findByStockEquals(0)
-            .stream()
-            .map(this::toResponse)
-            .toList();
+    public Page<VideoGameResponseDTO> findByStockEquals(Pageable pageable){
+        return videoGameRepository.findByStockEquals(0, pageable)
+            .map(this::toResponse);
     }
 
     private VideoGameResponseDTO toResponse(VideoGame videoGame){

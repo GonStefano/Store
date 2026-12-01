@@ -4,7 +4,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -12,7 +11,6 @@ import com.gon.store.dto.AuthResponseDTO;
 import com.gon.store.dto.LoginRequestDTO;
 import com.gon.store.dto.RegisterRequestDTO;
 import com.gon.store.dto.UserResponseDTO;
-import com.gon.store.entity.Rol;
 import com.gon.store.entity.User;
 import com.gon.store.service.JwtService;
 import com.gon.store.service.UserService;
@@ -44,7 +42,7 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> register( @Valid @RequestBody RegisterRequestDTO request) {
         User user = userService.registerUser(request.username(), request.password());
         String token = jwtService.generateToken(user);
-        return ResponseEntity.ok(new AuthResponseDTO(token));
+        return ResponseEntity.ok(new AuthResponseDTO(token, user.getUsername(), user.getRol().toString()));
     }
 
     @Operation(summary = "Authenticate user and get JWT token.", description = "Authenticates credentials and returns a signed JWT token.")
@@ -54,10 +52,10 @@ public class AuthController {
             new UsernamePasswordAuthenticationToken(request.username(), request.password())
         );
 
-        UserDetails userDetails = userService.loadUserByUsername(request.username());
-        String token = jwtService.generateToken(userDetails);
+        User user = (User) userService.loadUserByUsername(request.username());
+        String token = jwtService.generateToken(user);
 
-        return ResponseEntity.ok(new AuthResponseDTO(token));
+        return ResponseEntity.ok(new AuthResponseDTO(token, user.getUsername(),user.getRol().toString()));
     }
     
     @Operation(summary = "Get current user profile.", description = "Retrieves the authenticated user's profile information.")

@@ -12,8 +12,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 
 import java.net.URI;
-import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -51,8 +54,8 @@ public class DeveloperController {
 
     @Operation(summary = "Get all developers.", description = "Retrieves a list of all registered developers.")
     @GetMapping
-    public ResponseEntity<List<DeveloperResponseDTO>> findAll() {
-        return ResponseEntity.ok(developerService.findAll());
+    public ResponseEntity<Page<DeveloperResponseDTO>> findAll(@ParameterObject @PageableDefault (page = 0, size = 50, sort = "name,asc") Pageable pageable) {
+        return ResponseEntity.ok(developerService.findAll(pageable));
     }
     
     @Operation(summary = "Update a developer by id.", description = "Updates an existing developer's information by their ID.")

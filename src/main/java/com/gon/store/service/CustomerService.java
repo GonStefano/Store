@@ -1,7 +1,7 @@
 package com.gon.store.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.gon.store.dto.CustomerRequestDTO;
@@ -45,13 +45,12 @@ public class CustomerService {
             .orElseThrow(() -> new EntityNotFoundException("Customer", id));
     }
 
-    public List<SaleResponseDTO> findAllSales(Long idCustomer){
+    public Page<SaleResponseDTO> findAllSales(Long idCustomer, Pageable pageable){
         if (!customerRepository.existsById(idCustomer)) {
             throw new EntityNotFoundException("Customer", idCustomer);
         }
-        return saleRepository.findByCustomerId(idCustomer).stream()
-            .map(this::toResponseSale).
-            toList();
+        return saleRepository.findByCustomerId(idCustomer, pageable)
+            .map(this::toResponseSale);
     }
 
     public void updateCustomer(Long id, CustomerRequestDTO customerRequestDTO){

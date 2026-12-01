@@ -3,6 +3,8 @@ package com.gon.store.service;
 import java.util.Collections;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.gon.store.dto.DeveloperRequestDTO;
@@ -32,11 +34,9 @@ public class DeveloperService {
         return toResponse(dev);
     }
 
-    public List<DeveloperResponseDTO> findAll(){
-        return developerRepository.findAll()
-            .stream()
-            .map(this::toResponse)
-            .toList();
+    public Page<DeveloperResponseDTO> findAll(Pageable pageable){
+        return developerRepository.findAll(pageable)
+            .map(this::toResponse);
     }
 
     public void updateDeveloper(Long id, DeveloperRequestDTO developer){

@@ -39,7 +39,7 @@ public class SaleService {
     public SaleResponseDTO createSale(SaleRequestDTO saleRequestDTO){
         Customer customer = customerService.findEntityById(saleRequestDTO.customerId());
 
-        List<VideoGame> videoGames = saleRequestDTO.videoGamesId()
+        List<VideoGame> videoGames = saleRequestDTO.videogamesId()
             .stream()
             .map(videoGameService::findEntityById)
             .toList();
