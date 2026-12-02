@@ -17,6 +17,7 @@ import java.net.URI;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,7 +45,7 @@ public class VideoGameController {
 
     @Operation(summary = "Get all videogames.", description = "Retrieves a complete list of all video games in the catalog.")
     @GetMapping
-    public ResponseEntity<Page<VideoGameResponseDTO>> findAll(@ParameterObject @PageableDefault(page = 0, size = 50, sort = "title,asc") Pageable pageable) {
+    public ResponseEntity<Page<VideoGameResponseDTO>> findAll(@ParameterObject @PageableDefault(page = 0, size = 50, sort = "title", direction = Sort.Direction.ASC) Pageable pageable) {
         return ResponseEntity.ok(videoGameService.findAll(pageable));
     }
 
@@ -75,19 +76,19 @@ public class VideoGameController {
 
     @Operation(summary = "Get videogames by platform.", description = "Retrieves all video games available for the specified platform.")
     @GetMapping("/platform/{platform}")
-    public ResponseEntity<Page<VideoGameResponseDTO>> getPlatform(@ParameterObject @PageableDefault(page = 0, size = 50, sort = "title,asc") Pageable pageable, @PathVariable String platform) {
+    public ResponseEntity<Page<VideoGameResponseDTO>> getPlatform(@ParameterObject @PageableDefault(page = 0, size = 50, sort = "title", direction = Sort.Direction.ASC) Pageable pageable, @PathVariable String platform) {
         return ResponseEntity.ok(videoGameService.findByPlatform(platform, pageable));
     }
 
     @Operation(summary = "Get videogames within price range.", description = "Filters and retrieves video games within a specified minimum and maximum price range.")
     @GetMapping("/price")
-    public ResponseEntity<Page<VideoGameResponseDTO>> getGameByPriceBetween (@Valid @ModelAttribute PriceBetweenRequestDTO prices, @ParameterObject @PageableDefault(page = 0, size = 50, sort = "title,asc") Pageable pageable) {
+    public ResponseEntity<Page<VideoGameResponseDTO>> getGameByPriceBetween (@Valid @ModelAttribute PriceBetweenRequestDTO prices, @ParameterObject @PageableDefault(page = 0, size = 50, sort = "title", direction = Sort.Direction.ASC) Pageable pageable) {
         return ResponseEntity.ok(videoGameService.findByPriceBetween(prices, pageable));
     }
 
     @Operation(summary = "Get out of stock videogames.", description = "Retrieves all video games whose stock is currently zero.")
     @GetMapping("/out-of-stock")
-    public ResponseEntity<Page<VideoGameResponseDTO>> getGameByStockEquals(@ParameterObject @PageableDefault(page = 0, size = 50, sort = "title,asc") Pageable pageable) {
+    public ResponseEntity<Page<VideoGameResponseDTO>> getGameByStockEquals(@ParameterObject @PageableDefault(page = 0, size = 50, sort = "title", direction = Sort.Direction.ASC) Pageable pageable) {
         return ResponseEntity.ok(videoGameService.findByStockEquals(pageable));
     }
 

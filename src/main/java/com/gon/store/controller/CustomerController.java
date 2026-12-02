@@ -5,6 +5,7 @@ import java.net.URI;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -60,7 +61,7 @@ public class CustomerController {
 
     @Operation(summary = "Get all sales by customer id.", description = "Retrieves all sales history associated with a specific customer ID.")
     @GetMapping("/{id}/ventas")
-    public ResponseEntity<Page<SaleResponseDTO>> getSellByID(@PathVariable Long id, @ParameterObject @PageableDefault (page = 0, size = 50, sort = "name,asc") Pageable pageable) {
+    public ResponseEntity<Page<SaleResponseDTO>> getSellByID(@PathVariable Long id, @ParameterObject @PageableDefault(page = 0, size = 50, sort = "saleDate", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(customerService.findAllSales(id, pageable));
     }
     
