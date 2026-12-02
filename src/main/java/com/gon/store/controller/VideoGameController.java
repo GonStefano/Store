@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
-@RequestMapping("/api/videogames")
+@RequestMapping("/api/videogame")
 public class VideoGameController {
     private final VideoGameService videoGameService;
 
@@ -54,7 +54,7 @@ public class VideoGameController {
     public ResponseEntity<Void> createVideoGame(@Valid @RequestBody VideoGameRequestDTO videoGame, UriComponentsBuilder ucb) {
         VideoGameResponseDTO game = videoGameService.createVideoGame(videoGame);
         URI locationOfNewVideoGame = ucb
-            .path("/api/videogames/{id}")
+            .path("/api/videogame/{id}")
             .buildAndExpand(game.id())
             .toUri();
         return ResponseEntity.created(locationOfNewVideoGame).build();

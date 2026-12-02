@@ -1,7 +1,9 @@
 package com.gon.store.service;
 
 import java.util.List;
-
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,12 +49,18 @@ public class SaleService {
             .map(videoGameService::findEntityById)
             .toList();
 
-        for(VideoGame videoGame : videoGames){
-            if (videoGame.getStock() == null || videoGame.getStock() <= 0) {
-                throw new IllegalArgumentException("There is not enough stock for the game: " + videoGame.getTitle());
-            }
+        Map<Long, Long> quantitiesByGameId = saleRequestDTO.videogamesId()
+            .stream()
+            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 
-            videoGameRepository.decrementStock(videoGame.getId());
+        for(Map.Entry<Long,Long> entry : quantitiesByGameId.entrySet()){
+            Long gameId = entry.getKey();
+            int quantity = entry.getValue().intValue();
+
+            int updateRows = videoGameRepository.decrementStock(gameId, quantity);
+            if (updateRows == 0) {
+                throw new IllegalArgumentException("There is not enough stock for video game with ID "+gameId);
+            }
         }
 
         Sale sale = new Sale();
@@ -61,15 +69,7 @@ public class SaleService {
 
         saleRepository.save(sale);
 
-        return new SaleResponseDTO(
-            sale.getId(), 
-            sale.getSaleDate(), 
-            sale.getCustomer().getName(), 
-            sale.getVideoGames()
-                .stream()
-                .map(VideoGame::getTitle)
-                .toList(), 
-            sale.getTotal());
+        return toResponse(sale);
     }
 
     @Transactional(readOnly = true)

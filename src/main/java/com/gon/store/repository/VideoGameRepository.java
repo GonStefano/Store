@@ -17,6 +17,6 @@ public interface VideoGameRepository extends JpaRepository<VideoGame, Long> {
     Page<VideoGame> findByStockEquals(Integer stock, Pageable pageable);
 
     @Modifying
-    @Query("UPDATE VideoGame v SET v.stock = v.stock - 1 WHERE v.id = :id")
-    void decrementStock(@Param("id") Long id);
+    @Query("UPDATE VideoGame v SET v.stock = v.stock - :qty WHERE v.id = :id AND v.stock >= :qty")
+    int decrementStock(@Param("id") Long id, @Param("qty") int qty);
 }

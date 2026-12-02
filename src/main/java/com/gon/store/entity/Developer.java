@@ -21,7 +21,7 @@ public class Developer {
     private String name;
     @Column(name = "COUNTRY", nullable = false, length = 255)
     private String country;
-    @Column(name = "WEBSITE", nullable = false, length = 255)
+    @Column(name = "WEBSITE", nullable = true, length = 255)
     private String website;
     @OneToMany(mappedBy = "developer")
     private List<VideoGame> games;

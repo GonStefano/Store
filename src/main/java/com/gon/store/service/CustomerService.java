@@ -3,6 +3,7 @@ package com.gon.store.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gon.store.dto.CustomerRequestDTO;
 import com.gon.store.dto.CustomerResponseDTO;
@@ -45,6 +46,7 @@ public class CustomerService {
             .orElseThrow(() -> new EntityNotFoundException("Customer", id));
     }
 
+    @Transactional(readOnly = true)
     public Page<SaleResponseDTO> findAllSales(Long idCustomer, Pageable pageable){
         if (!customerRepository.existsById(idCustomer)) {
             throw new EntityNotFoundException("Customer", idCustomer);
@@ -53,8 +55,13 @@ public class CustomerService {
             .map(this::toResponseSale);
     }
 
+    @Transactional 
     public void updateCustomer(Long id, CustomerRequestDTO customerRequestDTO){
         Customer customer = findEntityById(id);
+
+        if (!customer.getEmail().equals(customerRequestDTO.email()) && customerRepository.existsByEmail(customerRequestDTO.email())) {
+            throw new EmailDuplicateException();
+        }
 
         customer.setName(customerRequestDTO.name());
         customer.setEmail(customerRequestDTO.email());

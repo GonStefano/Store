@@ -39,13 +39,14 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
-                .requestMatchers( HttpMethod.POST ,"/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/videogames/**", "/api/developers/**").permitAll()
-            
+                .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/videogame/**", "/api/developer/**").permitAll()
+
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                .requestMatchers("/api/sales/**", "/api/videogames/**", "/api/developers/**").hasAnyRole("EMPLOYEE","ADMIN")
+                .requestMatchers("/api/sale/**", "/api/videogame/**", "/api/developer/**", "/api/customer/**")
+                    .hasAnyRole("EMPLOYEE", "ADMIN")
 
                 .anyRequest().authenticated()
             )

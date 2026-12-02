@@ -3,6 +3,7 @@ package com.gon.store.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,7 +22,6 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-
 
 @RestController
 @RequestMapping("/api/auth")
@@ -48,11 +48,11 @@ public class AuthController {
     @Operation(summary = "Authenticate user and get JWT token.", description = "Authenticates credentials and returns a signed JWT token.")
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO request) {
-        authenticationManager.authenticate(
+        Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.username(), request.password())
         );
 
-        User user = (User) userService.loadUserByUsername(request.username());
+        User user = (User) authentication.getPrincipal();
         String token = jwtService.generateToken(user);
 
         return ResponseEntity.ok(new AuthResponseDTO(token, user.getUsername(),user.getRol().toString()));

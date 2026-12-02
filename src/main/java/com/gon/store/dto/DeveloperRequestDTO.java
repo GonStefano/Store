@@ -10,5 +10,6 @@ public record DeveloperRequestDTO(
     @NotBlank(message = "Country is required")
     @Size(max = 255, message = "Country must not exceed 255 characters")
     String country,
+    @Size(max = 255, message = "Website must not exceed 255 characters")
     String website
 ) {}

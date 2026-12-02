@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/api/sale")
@@ -43,6 +43,13 @@ public class SaleController {
             .toUri();
         return ResponseEntity.created(locationOfNewSale).build();
     }
+
+    @Operation(summary = "Get sale by id.", description = "Retrieves sale details by its unique identifier.")
+    @GetMapping("/{id}")
+    public ResponseEntity<SaleResponseDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(saleService.findById(id));
+    }
+
 
     @Operation(summary = "Get all sales.", description = "Retrieves a paginated list of all registered sales.")
     @GetMapping
