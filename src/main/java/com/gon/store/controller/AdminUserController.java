@@ -12,6 +12,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -32,6 +35,13 @@ public class AdminUserController {
         User newUser = userService.registerUser(request.username(), request.password(), request.rol());
         
         return ResponseEntity.ok(new UserResponseDTO(newUser.getId(), newUser.getUsername(), newUser.getRol()));
+    }
+
+    @Operation(summary = "Delete user by id (Admin only).", description = "Deletes a user account by its ID, preventing an administrator from deleting their own account.")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User currentUser){
+        userService.deleteUser(id, currentUser);
+        return ResponseEntity.noContent().build();
     }
     
 }

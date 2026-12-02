@@ -5,9 +5,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gon.store.entity.Rol;
 import com.gon.store.entity.User;
+import com.gon.store.exception.EntityNotFoundException;
 import com.gon.store.exception.RegisterUserException;
 import com.gon.store.repository.UserRepository;
 
@@ -40,6 +42,18 @@ public class UserService implements UserDetailsService{
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return userRepository.findByUsername(username)
             .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    }
+
+    @Transactional 
+    public void deleteUser(Long id,  User currentUser){
+        User userToDelete = userRepository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException("User", id));
+
+        if (currentUser != null && userToDelete.getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("You cannot delete your own user account");
+        }
+        
+        userRepository.delete(userToDelete);
     }
 
 }

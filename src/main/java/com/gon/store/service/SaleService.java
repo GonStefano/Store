@@ -2,6 +2,9 @@ package com.gon.store.service;
 
 import java.util.List;
 
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +70,11 @@ public class SaleService {
                 .map(VideoGame::getTitle)
                 .toList(), 
             sale.getTotal());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SaleResponseDTO> findAll(Pageable pageable){
+        return saleRepository.findAll(pageable).map(this::toResponse);
     }
     
     private SaleResponseDTO toResponse(Sale sale){
