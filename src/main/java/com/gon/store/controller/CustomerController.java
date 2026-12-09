@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController 
 @RequestMapping("/api/customer")
@@ -60,6 +62,13 @@ public class CustomerController {
     public ResponseEntity<Page<SaleResponseDTO>> getSellByID(@PathVariable Long id, @ParameterObject @PageableDefault(page = 0, size = 50, sort = "saleDate", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(customerService.findAllSales(id, pageable));
     }
+
+    @Operation(summary = "Get all customers.", description = "Retrieves a paginated list of all registered customers.")
+    @GetMapping
+    public ResponseEntity<Page<CustomerResponseDTO>> findAll(@ParameterObject @PageableDefault(page= 0, size=50,sort="registrationDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(customerService.findAll(pageable));
+    }
+    
     
     @Operation(summary = "Update a customer by id.", description = "Updates an existing customer's details by their ID.")
     @PutMapping("/{id}")

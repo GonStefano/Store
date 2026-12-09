@@ -46,6 +46,10 @@ public class CustomerService {
             .orElseThrow(() -> new EntityNotFoundException("Customer", id));
     }
 
+    public Page<CustomerResponseDTO> findAll(Pageable pageable){
+        return customerRepository.findAll(pageable).map(this::toResponse);
+    }
+
     @Transactional(readOnly = true)
     public Page<SaleResponseDTO> findAllSales(Long idCustomer, Pageable pageable){
         if (!customerRepository.existsById(idCustomer)) {
