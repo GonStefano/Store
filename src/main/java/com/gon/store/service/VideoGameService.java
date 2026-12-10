@@ -95,7 +95,7 @@ public class VideoGameService {
             videoGame.getPrice(), 
             videoGame.getStock(), 
             videoGame.getReleaseDate(),
-            videoGame.getDeveloper() != null ? videoGame.getDeveloper().getId() : null
+            videoGame.getDeveloper().getName()
         );
     }
 

@@ -11,5 +11,5 @@ public record VideoGameResponseDTO(
     BigDecimal price,
     Integer stock,
     LocalDate releaseDate,
-    Long developerID 
+    String developerName 
 ) {}
