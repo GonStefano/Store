@@ -1,7 +1,8 @@
 package com.gon.store.service;
 
-import java.util.List;
+import java.math.BigDecimal;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -10,10 +11,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gon.store.dto.SaleItemRequestDTO;
+import com.gon.store.dto.SaleItemResponseDTO;
 import com.gon.store.dto.SaleRequestDTO;
 import com.gon.store.dto.SaleResponseDTO;
 import com.gon.store.entity.Customer;
 import com.gon.store.entity.Sale;
+import com.gon.store.entity.SaleItem;
+import com.gon.store.entity.User;
 import com.gon.store.entity.VideoGame;
 import com.gon.store.exception.EntityNotFoundException;
 import com.gon.store.repository.SaleRepository;
@@ -24,13 +29,11 @@ public class SaleService {
     private final SaleRepository saleRepository;
     private final VideoGameRepository videoGameRepository;
     private final CustomerService customerService;
-    private final VideoGameService videoGameService;
 
-    public SaleService(SaleRepository saleRepository, VideoGameRepository videoGameRepository, CustomerService customerService, VideoGameService videoGameService){
+    public SaleService(SaleRepository saleRepository, VideoGameRepository videoGameRepository, CustomerService customerService){
         this.saleRepository = saleRepository;
         this.videoGameRepository = videoGameRepository;
         this.customerService = customerService;
-        this.videoGameService = videoGameService;
     }
 
     public SaleResponseDTO findById(Long id){
@@ -41,35 +44,41 @@ public class SaleService {
     }
 
     @Transactional 
-    public SaleResponseDTO createSale(SaleRequestDTO saleRequestDTO){
-        Customer customer = customerService.findEntityById(saleRequestDTO.customerId());
+    public SaleResponseDTO createSale(SaleRequestDTO saleRequestDTO, User user){
+        Customer customer = customerService.findEntityByUserId(user.getId());
 
-        List<VideoGame> videoGames = saleRequestDTO.videogamesId()
-            .stream()
-            .map(videoGameService::findEntityById)
-            .toList();
-
-        Map<Long, Long> quantitiesByGameId = saleRequestDTO.videogamesId()
-            .stream()
-            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-
-        for(Map.Entry<Long,Long> entry : quantitiesByGameId.entrySet()){
-            Long gameId = entry.getKey();
-            int quantity = entry.getValue().intValue();
-
-            int updateRows = videoGameRepository.decrementStock(gameId, quantity);
-            if (updateRows == 0) {
-                throw new IllegalArgumentException("There is not enough stock for video game with ID "+gameId);
-            }
+        Map<Long,Integer> quantitiesByGameId = new TreeMap<>();
+        for (SaleItemRequestDTO item : saleRequestDTO.items()){
+            quantitiesByGameId.merge(item.videogameId(), item.quantity(), Integer::sum);
         }
+
+        Map<Long, VideoGame> gamesById = videoGameRepository.findAllById(quantitiesByGameId.keySet())
+            .stream()
+            .collect(Collectors.toMap(VideoGame::getId, Function.identity()));
 
         Sale sale = new Sale();
         sale.setCustomer(customer);
-        sale.setVideoGames(videoGames);
+        
+        for(Map.Entry<Long,Integer> entry : quantitiesByGameId.entrySet()) {
+            Long gameId =entry.getKey();
+            int quantity = entry.getValue();
 
-        saleRepository.save(sale);
+            VideoGame game = gamesById.get(gameId);
+            if (game == null) {
+                throw new EntityNotFoundException("Videogame", gameId);
+            }
+            
+            int updatedRows = videoGameRepository.decrementStock(gameId, quantity);
+            if (updatedRows == 0) {
+                throw new IllegalArgumentException("There is not enough stock for video game with ID "+gameId);
+            }
 
-        return toResponse(sale);
+            sale.addItem(game, quantity);
+        }
+        
+        Sale savedSale = saleRepository.save(sale);
+
+        return toResponse(savedSale);
     }
 
     @Transactional(readOnly = true)
@@ -82,11 +91,19 @@ public class SaleService {
             sale.getId(),
             sale.getSaleDate(),
             sale.getCustomer().getName(),
-            sale.getVideoGames()
-                .stream()
-                .map(VideoGame::getTitle)
-                .toList(),
+            sale.getItems().stream().map(this::toItemResponse).toList(),
             sale.getTotal()
+        );
+    }
+
+    private SaleItemResponseDTO toItemResponse(SaleItem item){
+        BigDecimal subtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+        return new SaleItemResponseDTO(
+            item.getVideogame().getId(), 
+            item.getVideogame().getTitle(), 
+            item.getQuantity(), 
+            item.getUnitPrice(),
+            subtotal
         );
     }
 }

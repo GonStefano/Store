@@ -8,7 +8,7 @@ public record SaleResponseDTO(
     Long id,
     LocalDateTime saleDate,
     String customerName,
-    List<String> videogameTitles,
+    List<SaleItemResponseDTO> items,
     BigDecimal total 
 ) {
 

@@ -2,9 +2,10 @@ package com.gon.store.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,9 +13,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -33,13 +33,8 @@ public class Sale {
     @JoinColumn(name = "CUSTOMER_ID", nullable = false)
     private Customer customer;
 
-    @ManyToMany
-    @JoinTable(
-        name = "SALES_VIDEOGAME",
-        joinColumns = @JoinColumn(name = "SALE_ID", referencedColumnName = "ID"),
-        inverseJoinColumns = @JoinColumn (name = "VIDEOGAMES_ID", referencedColumnName = "ID")
-    )
-    private List<VideoGame> videoGames;
+    @OneToMany(mappedBy = "sale", cascade = CascadeType.ALL, orphanRemoval = true)
+    private  List<SaleItem> items = new ArrayList<>();
 
     @Column(name = "TOTAL", nullable = false)
     private BigDecimal total;
@@ -56,11 +51,11 @@ public class Sale {
     public Sale() {
     }
 
-    public Sale(Long id, LocalDateTime saleDate, Customer customer, List<VideoGame> videoGames, BigDecimal total) {
+    public Sale(Long id, LocalDateTime saleDate, Customer customer, List<SaleItem> items, BigDecimal total) {
         this.id = id;
         this.saleDate = saleDate;
         this.customer = customer;
-        this.videoGames = videoGames;
+        this.items = items;
         this.total = total;
     }
 
@@ -84,12 +79,12 @@ public class Sale {
         this.customer = customer;
     }
 
-    public List<VideoGame> getVideoGames() {
-        return videoGames;
+    public List<SaleItem> getItems() {
+        return items;
     }
 
-    public void setVideoGames(List<VideoGame> videoGames) {
-        this.videoGames = videoGames;
+    public void setItems(List<SaleItem> items) {
+        this.items = items;
     }
 
     public BigDecimal getTotal() {
@@ -100,14 +95,14 @@ public class Sale {
         this.total = total;
     }
 
-    public void calculateTotal(){
-        if (this.videoGames != null && !this.videoGames.isEmpty()) {
-            this.total = this.videoGames.stream()
-                .map(VideoGame::getPrice)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        } else {
-            this.total = BigDecimal.ZERO;
-        }
+    public void calculateTotal() {
+        this.total = this.items.stream()
+            .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void addItem(VideoGame videoGame, int quantity) {
+        SaleItem item = new SaleItem(this, videoGame, quantity, videoGame.getPrice());
+        this.items.add(item);
     }
 }

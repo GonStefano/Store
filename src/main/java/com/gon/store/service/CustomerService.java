@@ -1,5 +1,7 @@
 package com.gon.store.service;
 
+import java.math.BigDecimal;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -7,10 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gon.store.dto.CustomerRequestDTO;
 import com.gon.store.dto.CustomerResponseDTO;
+import com.gon.store.dto.SaleItemResponseDTO;
 import com.gon.store.dto.SaleResponseDTO;
 import com.gon.store.entity.Customer;
 import com.gon.store.entity.Sale;
-import com.gon.store.entity.VideoGame;
+import com.gon.store.entity.SaleItem;
 import com.gon.store.exception.EmailDuplicateException;
 import com.gon.store.exception.EntityNotFoundException;
 import com.gon.store.repository.CustomerRepository;
@@ -39,6 +42,17 @@ public class CustomerService {
             .orElseThrow(() -> new EntityNotFoundException("Customer", id));
 
         return toResponse(customer);
+    }
+
+    @Transactional(readOnly = true)
+    public CustomerResponseDTO findByUserId(Long id) {
+        return customerRepository.findByUserId(id).map(this::toResponse).orElseThrow(() -> new EntityNotFoundException("Customer", id));
+    }
+
+    @Transactional(readOnly = true)
+    public Customer findEntityByUserId(Long userId) {
+        return customerRepository.findByUserId(userId)
+            .orElseThrow(() -> new EntityNotFoundException("Customer for User", userId));
     }
 
     public Customer findEntityById(Long id){
@@ -87,9 +101,19 @@ public class CustomerService {
             sale.getId(), 
             sale.getSaleDate(), 
             sale.getCustomer().getName(), 
-            sale.getVideoGames().stream().map(VideoGame::getTitle).toList(), 
+            sale.getItems().stream().map(this::toItemResponseDTO).toList(),
             sale.getTotal()
         );
+    }
+
+    private  SaleItemResponseDTO toItemResponseDTO(SaleItem item) {
+        BigDecimal subtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+        return new SaleItemResponseDTO(
+            item.getVideogame().getId(),
+            item.getVideogame().getTitle(),
+            item.getQuantity(),
+            item.getUnitPrice(),
+            subtotal);
     }
 
     private Customer toEntity(CustomerRequestDTO customer){

@@ -39,7 +39,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/**", "/api/sale/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/videogame/**", "/api/developer/**").permitAll()
 
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
