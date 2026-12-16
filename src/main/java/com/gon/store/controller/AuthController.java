@@ -10,11 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gon.store.dto.AuthResponseDTO;
 import com.gon.store.dto.LoginRequestDTO;
-import com.gon.store.dto.RegisterRequestDTO;
 import com.gon.store.dto.UserResponseDTO;
 import com.gon.store.entity.User;
 import com.gon.store.service.JwtService;
-import com.gon.store.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -27,22 +25,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final UserService userService;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
-    public AuthController(UserService userService, AuthenticationManager authenticationManager, JwtService jwtService) {
-        this.userService = userService;
+    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-    }
-
-    @Operation(summary = "Register a new user.", description = "Registers a new user into the database.")
-    @PostMapping("/register")
-    public ResponseEntity<AuthResponseDTO> register( @Valid @RequestBody RegisterRequestDTO request) {
-        User user = userService.registerUser(request.username(), request.password());
-        String token = jwtService.generateToken(user);
-        return ResponseEntity.ok(new AuthResponseDTO(token, user.getUsername(), user.getRol().toString()));
     }
 
     @Operation(summary = "Authenticate user and get JWT token.", description = "Authenticates credentials and returns a signed JWT token.")

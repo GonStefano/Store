@@ -1,5 +1,9 @@
 package com.gon.store.service;
 
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -7,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gon.store.dto.UserResponseDTO;
 import com.gon.store.entity.Rol;
 import com.gon.store.entity.User;
 import com.gon.store.exception.EntityNotFoundException;
@@ -38,6 +43,12 @@ public class UserService implements UserDetailsService{
         return registerUser(username, password, Rol.CUSTOMER);
     }
 
+    @Transactional(readOnly = true)
+    public Page<UserResponseDTO> getStaffUsers(Pageable pageable){
+        return userRepository.findByRolIn(List.of(Rol.ADMIN, Rol.EMPLOYEE), pageable)
+        .map(this::toResponse);
+    }
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return userRepository.findByUsername(username)
@@ -54,6 +65,13 @@ public class UserService implements UserDetailsService{
         }
         
         userRepository.delete(userToDelete);
+    }
+
+    private UserResponseDTO toResponse(User user){
+        return new UserResponseDTO(
+        user.getId(),
+        user.getUsername(),
+        user.getRol());
     }
 
 }

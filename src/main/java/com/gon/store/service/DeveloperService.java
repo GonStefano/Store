@@ -49,6 +49,14 @@ public class DeveloperService {
         developerRepository.save(dev);
     }
 
+    public void deleteDeveloper(Long id){
+        if (!developerRepository.existsById(id)) {
+            throw new EntityNotFoundException("Developer", id);
+        }
+
+        developerRepository.deleteById(id);
+    }
+
     private Developer toEntity(DeveloperRequestDTO developer){
         return new Developer(
             null, 

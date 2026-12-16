@@ -21,6 +21,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -64,6 +65,14 @@ public class DeveloperController {
     public ResponseEntity<Void> updateDeveloper(@PathVariable Long id, @Valid  @RequestBody DeveloperRequestDTO developer) {
         developerService.updateDeveloper(id, developer);
         
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Delete a developer by id.", description = "Delete an existing developer's information by their ID.")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDeveloper(@PathVariable Long id){
+        developerService.deleteDeveloper(id);
+
         return ResponseEntity.noContent().build();
     }
 }
