@@ -18,7 +18,6 @@ import com.gon.store.dto.SaleResponseDTO;
 import com.gon.store.entity.Customer;
 import com.gon.store.entity.Sale;
 import com.gon.store.entity.SaleItem;
-import com.gon.store.entity.User;
 import com.gon.store.entity.VideoGame;
 import com.gon.store.exception.EntityNotFoundException;
 import com.gon.store.repository.SaleRepository;
@@ -44,8 +43,8 @@ public class SaleService {
     }
 
     @Transactional 
-    public SaleResponseDTO createSale(SaleRequestDTO saleRequestDTO, User user){
-        Customer customer = customerService.findEntityByUserId(user.getId());
+    public SaleResponseDTO createSale(SaleRequestDTO saleRequestDTO){
+        Customer customer = customerService.findEntityById(saleRequestDTO.idCustomer());
 
         Map<Long,Integer> quantitiesByGameId = new TreeMap<>();
         for (SaleItemRequestDTO item : saleRequestDTO.items()){
