@@ -35,3 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Environment & Local Docs ###
+.env
+GUIA_SPRING_BOOT.md
+INFORME_ESCALABILIDAD_1M.md

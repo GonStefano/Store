@@ -1,7 +1,7 @@
 -- =============================================================================
 -- DEVELOPER (20 registros)
 -- =============================================================================
-INSERT INTO DEVELOPER (NAME, COUNTRY, WEBSITE) VALUES
+INSERT INTO developer (name, country, website) VALUES
 ('Nintendo', 'Japan', 'https://www.nintendo.com'),
 ('FromSoftware', 'Japan', 'https://www.fromsoftware.jp'),
 ('Santa Monica Studio', 'United States', 'https://sms.playstation.com'),
@@ -26,7 +26,7 @@ INSERT INTO DEVELOPER (NAME, COUNTRY, WEBSITE) VALUES
 -- =============================================================================
 -- VIDEOGAME (60 registros - 3 por desarrolladora, con stock=0 en varios)
 -- =============================================================================
-INSERT INTO VIDEOGAME (TITLE, PLATFORM, CATEGORY, PRICE, STOCK, RELEASE_DATE, DEVELOPER_ID) VALUES
+INSERT INTO videogame (title, platform, category, price, stock, release_date, developer_id) VALUES
 ('The Legend of Zelda: Tears of the Kingdom', 'Nintendo Switch', 'Aventura', 59.99, 15, '2023-05-12', 1),
 ('Super Mario Bros. Wonder', 'Nintendo Switch', 'Plataformas', 49.99, 20, '2023-10-20', 1),
 ('Metroid Dread', 'Nintendo Switch', 'Metroidvania', 44.99, 9, '2021-10-08', 1),
@@ -90,9 +90,8 @@ INSERT INTO VIDEOGAME (TITLE, PLATFORM, CATEGORY, PRICE, STOCK, RELEASE_DATE, DE
 
 -- =============================================================================
 -- USERS (20 registros - admin/admin123 + empleados y clientes con password123)
--- Se insertan antes que CUSTOMER para poder enlazar CUSTOMER.USER_ID
 -- =============================================================================
-INSERT INTO USERS (USERNAME, PASSWORD, ROL) VALUES
+INSERT INTO users (username, password, rol) VALUES
 ('admin', '$2a$10$8EiTrm7IQOhEnbNnPx4MxuxSwxw.d/u73QLI6UsqnkIer2lV7H69O', 'ADMIN'),
 ('emp_ana', '$2a$10$5QhmB8vl/TmY0oiVBMxFMuRHHWll.10U.VFAYysC4YyUOHvBITt.e', 'EMPLOYEE'),
 ('emp_luis', '$2a$10$5QhmB8vl/TmY0oiVBMxFMuRHHWll.10U.VFAYysC4YyUOHvBITt.e', 'EMPLOYEE'),
@@ -117,7 +116,7 @@ INSERT INTO USERS (USERNAME, PASSWORD, ROL) VALUES
 -- =============================================================================
 -- CUSTOMER (20 registros - los primeros 15 vinculados a USERS 6..20)
 -- =============================================================================
-INSERT INTO CUSTOMER (NAME, EMAIL, PHONE_NUMBER, REGISTRATION_DATE, USER_ID) VALUES
+INSERT INTO customer (name, email, phone_number, registration_date, user_id) VALUES
 ('Lucía Martínez', 'lucia.martinez@example.com', '+34 611 100 001', '2025-01-10', 6),
 ('Carlos Gómez', 'carlos.gomez@example.com', '+34 611 100 002', '2025-01-18', 7),
 ('Sofía Navarro', 'sofia.navarro@example.com', '+34 611 100 003', '2025-02-03', 8),
@@ -140,9 +139,9 @@ INSERT INTO CUSTOMER (NAME, EMAIL, PHONE_NUMBER, REGISTRATION_DATE, USER_ID) VAL
 ('Raúl Castro', 'raul.castro@example.com', '+34 611 100 020', '2025-10-30', NULL);
 
 -- =============================================================================
--- SALE (20 registros - conectados a CUSTOMER 1..20, TOTAL = suma de precios)
+-- SALE (20 registros - conectados a CUSTOMER 1..20)
 -- =============================================================================
-INSERT INTO SALE (SALE_DATE, CUSTOMER_ID, TOTAL) VALUES
+INSERT INTO sale (sale_date, customer_id, total) VALUES
 ('2026-01-05 10:15:00', 1, 124.97),
 ('2026-01-08 12:30:00', 2, 149.98),
 ('2026-01-12 16:45:00', 3, 79.97),
@@ -167,7 +166,7 @@ INSERT INTO SALE (SALE_DATE, CUSTOMER_ID, TOTAL) VALUES
 -- =============================================================================
 -- SALE_ITEM (54 lineas de venta entre SALE y VIDEOGAME)
 -- =============================================================================
-INSERT INTO SALE_ITEM (ID, SALE_ID, VIDEOGAME_ID, QUANTITY, UNIT_PRICE) VALUES
+INSERT INTO sale_item (id, sale_id, videogame_id, quantity, unit_price) VALUES
 (1, 1, 1, 1, 59.99),
 (2, 1, 2, 1, 49.99),
 (3, 1, 10, 1, 14.99),
