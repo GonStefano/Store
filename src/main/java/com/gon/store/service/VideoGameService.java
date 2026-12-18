@@ -3,6 +3,7 @@ package com.gon.store.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gon.store.dto.PriceBetweenRequestDTO;
 import com.gon.store.dto.VideoGameRequestDTO;
@@ -18,32 +19,37 @@ public class VideoGameService {
     private final VideoGameRepository videoGameRepository;
     private final DeveloperRepository developerRepository;
 
-    private VideoGameService(VideoGameRepository videoGameRepository, DeveloperRepository developerRepository) {
+    public VideoGameService(VideoGameRepository videoGameRepository, DeveloperRepository developerRepository) {
         this.videoGameRepository = videoGameRepository;
         this.developerRepository = developerRepository;
     }
 
+    @Transactional
     public VideoGameResponseDTO createVideoGame(VideoGameRequestDTO videoGame){
         VideoGame game = videoGameRepository.save(toEntity(videoGame));
         return toResponse(game);
     }
 
+    @Transactional(readOnly = true)
     public VideoGameResponseDTO findById(Long id){
         VideoGame game = videoGameRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("VideoGame",id));
         return toResponse(game);
     }
 
+    @Transactional(readOnly = true)
     public  VideoGame findEntityById(Long id){
         VideoGame game = videoGameRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("VideoGame",id));
         return game;
     }
 
+    @Transactional(readOnly = true)
     public Page<VideoGameResponseDTO> findAll(Pageable pageable){
         return videoGameRepository.findAll(pageable).map(this::toResponse);
     }
 
+    @Transactional
     public void updateVideoGame(Long id, VideoGameRequestDTO videoGame){
         VideoGame game = findEntityById(id);
 
@@ -60,6 +66,7 @@ public class VideoGameService {
         videoGameRepository.save(game);
     }
 
+    @Transactional
     public void deleteVideoGame(Long id){
         if (!videoGameRepository.existsById(id)) {
             throw new EntityNotFoundException("VideoGame",id);
@@ -68,11 +75,13 @@ public class VideoGameService {
         videoGameRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     public Page<VideoGameResponseDTO> findByPlatform(String platform, Pageable pageable){
         return videoGameRepository.findByPlatform(platform, pageable)
             .map(this::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public Page<VideoGameResponseDTO> findByPriceBetween(PriceBetweenRequestDTO prices, Pageable pageable){
         if (prices.minPrice().compareTo(prices.maxPrice()) > 0) {
             throw new IllegalArgumentException("Minimum price must be less than or equal to maximum price");
@@ -81,6 +90,7 @@ public class VideoGameService {
             .map(this::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public Page<VideoGameResponseDTO> findByStockEquals(Pageable pageable){
         return videoGameRepository.findByStockEquals(0, pageable)
             .map(this::toResponse);

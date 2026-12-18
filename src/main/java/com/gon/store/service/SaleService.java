@@ -35,6 +35,7 @@ public class SaleService {
         this.customerService = customerService;
     }
 
+    @Transactional(readOnly = true)
     public SaleResponseDTO findById(Long id){
         Sale sale = saleRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Sale",id));

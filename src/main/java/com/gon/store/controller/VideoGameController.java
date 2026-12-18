@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class VideoGameController {
     private final VideoGameService videoGameService;
 
-    private VideoGameController(VideoGameService videoGameService){
+    public VideoGameController(VideoGameService videoGameService){
         this.videoGameService = videoGameService;
     }
 
